@@ -1,0 +1,56 @@
+# assignment_context.txt
+# ----------------------
+# This file maps assignee email addresses to topics/keywords they handle.
+# The agent reads this file to decide who can work on which tickets.
+#
+# Format (one mapping per line):
+#   email@example.com - keyword1, keyword2, keyword3
+#
+# Rules:
+# - Split each non-empty, non-comment line at the first '-' character.
+#   Left side is the email, right side is a comma-separated list of keywords.
+# - Keywords are case-insensitive and trimmed of whitespace.
+# - Blank lines and lines starting with '#' are ignored.
+# - Example:
+#   billing@example.com - billing, invoice, payment, refund
+#
+# Recommended matching behavior for the agent (informational):
+# - Lowercase the ticket title/description and keywords before matching.
+# - Prefer exact keyword matches; fall back to substring matches if needed.
+# - If multiple assignees match, prefer the one with the most keyword hits.
+# - If no assignee matches, return other@assignee.com.
+#
+# MACHINE-FRIENDLY section (preferred by the agent):
+# The agent should first try to parse the block below. It is intentionally
+# simple: one mapping per line, `email - keyword1, keyword2, ...`.
+#
+# If the file contains a line that begins with '---AGENT-BEGIN---' and ends
+# with '---AGENT-END---', the agent should parse only the lines between those
+# markers as the canonical, machine-friendly mapping. Otherwise, fallback to
+# parsing the entire file while ignoring comments/blank lines.
+#
+---AGENT-BEGIN---
+ayao@assignee.com - login, identity, authentication, cas, sso
+adrian.garcia@assignee.com - jenkins, devops, nexus, sonarqube
+cdiez@assignee.com - java, spring, docker, kubernetes, helm
+mgarcia@assignee.com - junit, test, ci/cd
+mlonbide@assignee.com - ia, copilot, llm
+other@assignee.com - none, default
+---AGENT-END---
+
+# EXPLANATION FOR THE AGENT (human readable but also useful):
+# For each ticket the agent should:
+# 1) Normalize the ticket title+description to lowercase.
+# 2) Tokenize words and punctuation as needed.
+# 3) For each assignee mapping, count exact keyword matches (case-insensitive)
+#    where keywords are split on commas and trimmed. Exact match of whole words
+#    counts as 1. If no exact matches, allow substring matches as tie-breakers.
+# 4) Prefer the assignee with the highest exact-match hit count. If a tie,
+#    prefer the assignee whose keywords matched substrings with higher length.
+# 5) If still tied or if no keywords match, return `other@assignee.com`.
+#
+# Example:
+# Ticket: "CI failure in junit tests on Kubernetes"
+# - cdiez@assignee.com matches: kubernetes (exact), java (no), spring (no)
+# - mgarcia@assignee.com matches: junit (exact)
+# Choose assignee with more exact matches (cdiez if more hits; otherwise tie rules)

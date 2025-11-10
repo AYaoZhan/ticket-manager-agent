@@ -1,0 +1,9 @@
+Flask
+python-dotenv
+pytest
+requests
+APScheduler
+openai
+fastapi
+Flask-Cors
+openai-agents
